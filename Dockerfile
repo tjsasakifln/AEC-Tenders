@@ -2,7 +2,7 @@
 #   docker build -t n8n-pncp-aec .
 #   docker run -p 5678:5678 n8n-pncp-aec
 # NOTE: not built in CI; the final stage deliberately needs no npm/apk (hardened n8n images).
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json README.md LICENSE.md ./
 RUN npm ci --ignore-scripts
