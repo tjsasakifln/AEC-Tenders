@@ -1,199 +1,72 @@
-# Contributing to n8n AEC Tenders Node
+# Contributing
 
-Thank you for your interest in contributing to the n8n AEC Tenders Node! This document provides guidelines for contributing to this project.
+Thanks for helping improve `n8n-nodes-pncp-aec`. Participation is governed by the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Getting Started
+## Setup
 
-### Prerequisites
+Requirements: Node.js >= 20.15 and npm.
 
-- Node.js 20.15 or higher
-- npm 9.5 or higher
-- Basic knowledge of TypeScript and n8n node development
-
-### Development Setup
-
-1. Clone the repository:
 ```bash
 git clone https://github.com/tjsasakifln/AEC-Tenders.git
-cd n8n-nodes-aec-tenders
+cd AEC-Tenders
+npm ci
 ```
 
-2. Install dependencies:
-```bash
-npm install
-```
+## npm scripts
 
-3. Build the project:
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | `tsc --watch`, rebuilds `dist/` on change |
+| `npm run build` | Clean build (`tsc` + icon copy) into `dist/` |
+| `npm run typecheck` | `tsc --noEmit` for sources and tests |
+| `npm run lint` / `lint:fix` | ESLint (n8n community-node rules) on `nodes`, `tests` and `package.json` |
+| `npm run format` / `format:check` | Prettier write / check on `nodes`, `tests` and `scripts` |
+| `npm test` | Jest unit tests; also `test:watch` and `test:coverage` |
+| `npm run smoke` | Opt-in probe of the real PNCP API (network required; not part of CI) |
+| `npm run lint:publish` | Stricter ESLint config used before publishing |
+
+Before opening a PR, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` and `npm run build` must pass (CI runs the same). Tests must not call the real PNCP API; mock `helpers.httpRequest`.
+
+## Testing the node in a local n8n
+
+Two different folders are involved: `~/.n8n/nodes` is where n8n itself installs community packages (the README's installation path, via the UI or `npm install`), while `~/.n8n/custom` is the folder n8n scans for custom nodes you are developing, which is where `npm link` goes. Do not use both for the same package.
+
 ```bash
+# in this repository
 npm run build
+npm link
+
+# in the n8n custom-nodes folder (create it if needed)
+mkdir -p ~/.n8n/custom && cd ~/.n8n/custom
+npm init -y            # only the first time
+npm link n8n-nodes-pncp-aec
+
+# start n8n (any install method); restart it after each rebuild
+npx n8n start
 ```
 
-4. Run tests:
-```bash
-npm test
-```
+Keep `npm run dev` running so n8n picks up rebuilt files on restart. The node appears as **AEC Tenders**. To import the sample workflows use **Workflows -> Import from File** with the files in [`examples/`](examples/). Alternatively, `docker build -t n8n-pncp-aec .` builds an n8n image with the packed node installed under `~/.n8n/nodes`.
 
-## Development Workflow
+## Commits and pull requests
 
-### Code Style
+- Use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, `ci:` (for example `fix: handle empty PNCP page`).
+- Branch names: `feat/...`, `fix/...`, `docs/...`, `refactor/...`.
+- Keep PRs focused; describe the change, how you tested it, and any user-visible behavior change.
+- Add an entry under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for user-visible changes.
+- Run `npm run typecheck` and `npm run format:check` before pushing. Update the README when operations, parameters or output fields change, and keep [`examples/`](examples/) importable (node type `n8n-nodes-pncp-aec.aecTenders`).
 
-We use ESLint with n8n-specific rules. Before submitting any code:
+## Code guidelines
 
-```bash
-npm run lint
-npm run lintfix  # Auto-fix issues where possible
-```
+- TypeScript, strict mode; follow n8n node conventions (parameter names, `displayOptions`, `NodeApiError`/`NodeOperationError`).
+- Validate inputs before calling PNCP; map HTTP errors to clear messages; retry only transient errors (429, 5xx, timeouts).
+- Never commit secrets. The node needs none.
 
-### Testing
+## Releasing (maintainers)
 
-All new features and bug fixes must include tests:
+1. Update `version` in `package.json` and move `[Unreleased]` entries to a dated version in the changelog.
+2. Make sure typecheck, lint, format check, tests and build pass.
+3. Push a tag `vX.Y.Z` equal to the `package.json` version. The `publish.yml` workflow then runs the checks, verifies that the tag matches the version and runs `npm publish --provenance`. It requires the `NPM_TOKEN` repository secret.
 
-- **Unit tests**: Add to `tests/utils.test.ts` for utility functions
-- **Integration tests**: Add to `tests/api-integration.test.ts` for API interactions
+## Reporting issues
 
-Run tests with:
-```bash
-npm test              # Run all tests
-npm run test:watch    # Watch mode for development
-npm run test:coverage # Generate coverage report
-```
-
-### Building
-
-Build the project before testing in n8n:
-```bash
-npm run build
-```
-
-## Contributing Guidelines
-
-### Branch Naming
-
-- `feature/description` - New features
-- `fix/description` - Bug fixes  
-- `docs/description` - Documentation updates
-- `refactor/description` - Code refactoring
-
-### Commit Messages
-
-Follow conventional commit format:
-- `feat: add new tender filtering capability`
-- `fix: resolve CNPJ validation issue`
-- `docs: update API documentation`
-- `test: add unit tests for risk calculation`
-
-### Pull Request Process
-
-1. **Fork the repository** and create your feature branch
-2. **Make your changes** following our coding standards
-3. **Add tests** for new functionality
-4. **Update documentation** if needed
-5. **Ensure all tests pass**: `npm test`
-6. **Ensure code passes linting**: `npm run lint`
-7. **Build successfully**: `npm run build`
-8. **Create a pull request** with a clear description
-
-### Pull Request Template
-
-```markdown
-## Description
-Brief description of the changes
-
-## Type of Change
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Breaking change
-- [ ] Documentation update
-
-## Testing
-- [ ] Tests pass locally
-- [ ] New tests added for new functionality
-- [ ] Manual testing completed
-
-## Checklist
-- [ ] Code follows style guidelines
-- [ ] Self-review completed
-- [ ] Documentation updated
-- [ ] No breaking changes (or clearly documented)
-```
-
-## Code Standards
-
-### TypeScript
-
-- Use strict TypeScript configuration
-- Provide proper type definitions
-- Follow n8n naming conventions
-- Document complex functions with JSDoc
-
-### API Integration
-
-- Always validate input parameters
-- Implement proper error handling
-- Use appropriate HTTP status code handling
-- Include request tracking for debugging
-
-### Testing
-
-- Test both success and error scenarios
-- Mock external API calls appropriately
-- Maintain good test coverage (>80%)
-- Use descriptive test names
-
-## PNCP API Guidelines
-
-When working with the PNCP API:
-
-1. **Rate Limiting**: Respect API rate limits
-2. **Error Handling**: Handle all documented error codes
-3. **Data Validation**: Validate CNPJ format and date ranges
-4. **Endpoint Usage**: Use correct API endpoints
-5. **Field Mapping**: Map API response fields accurately
-
-## Documentation
-
-### Code Documentation
-
-- Document all public methods with JSDoc
-- Include parameter descriptions and return types
-- Provide examples for complex functionality
-
-### User Documentation
-
-- Update README.md for new features
-- Add examples to the examples/ directory
-- Update CHANGELOG.md following semantic versioning
-
-## Security
-
-- Never commit API keys or credentials
-- Validate all user inputs
-- Use HTTPS for all API communications
-- Follow n8n security best practices
-
-## Performance
-
-- Implement pagination for large datasets
-- Use appropriate timeout values
-- Optimize data transformation logic
-- Consider memory usage for large responses
-
-## Release Process
-
-1. Update version in package.json
-2. Update CHANGELOG.md
-3. Ensure all tests pass
-4. Create release tag
-5. Publish to npm registry
-
-## Getting Help
-
-- **Issues**: Use GitHub Issues for bug reports and feature requests
-- **Discussions**: Use GitHub Discussions for questions
-- **Documentation**: Check the README.md and code comments
-
-## Code of Conduct
-
-This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating, you agree to uphold this code.
-
-Thank you for contributing to the n8n AEC Tenders Node! 🚀
+Use [GitHub Issues](https://github.com/tjsasakifln/AEC-Tenders/issues). Include the n8n version, node version, operation, parameters (without sensitive data) and the error message.

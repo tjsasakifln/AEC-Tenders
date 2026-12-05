@@ -29,20 +29,26 @@
   "engines": {
     "node": ">=20.15"
   },
-  "main": "dist/index.js",
   "scripts": {
-    "build": "npx rimraf dist && tsc && gulp build:icons",
+    "build": "rimraf dist && tsc && gulp build:icons",
     "dev": "tsc --watch",
-    "format": "prettier nodes credentials --write",
-    "lint": "eslint nodes package.json",
-    "lintfix": "eslint nodes credentials package.json --fix",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "lint": "eslint nodes tests package.json",
+    "lint:fix": "eslint nodes tests package.json --fix",
+    "format": "prettier nodes tests scripts --write",
+    "format:check": "prettier nodes tests scripts --check",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "prepublishOnly": "npm run build"
+    "smoke": "node scripts/smoke-pncp.js --yes",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run lint:publish && npm test && npm run build",
+    "lint:publish": "eslint -c .eslintrc.prepublish.js nodes package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE.md"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
@@ -52,7 +58,7 @@
   },
   "devDependencies": {
     "@types/jest": "^29.5.13",
-    "@types/node": "^24.0.13",
+    "@types/node": "^20.19.0",
     "@typescript-eslint/parser": "~8.32.0",
     "eslint": "^8.57.0",
     "eslint-plugin-n8n-nodes-base": "^1.16.3",
@@ -60,10 +66,19 @@
     "jest": "^29.7.0",
     "n8n-workflow": "^1.82.0",
     "prettier": "^3.5.3",
+    "rimraf": "^6.1.4",
     "ts-jest": "^29.2.5",
     "typescript": "^5.8.2"
   },
   "peerDependencies": {
-    "n8n-workflow": "^1.82.0"
+    "n8n-workflow": "*"
+  },
+  "bugs": {
+    "url": "https://github.com/tjsasakifln/AEC-Tenders/issues"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
