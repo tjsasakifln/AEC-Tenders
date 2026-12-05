@@ -1,5 +1,5 @@
 {
-  "name": "Basic AEC Tender Search Example",
+  "name": "AEC Tenders - Basic Search",
   "nodes": [
     {
       "parameters": {
@@ -8,14 +8,19 @@
         "startDate": "2025-01-01",
         "endDate": "2025-01-31",
         "returnAll": false,
-        "limit": 10
+        "limit": 50,
+        "modality": [
+          4,
+          5,
+          6
+        ]
       },
-      "id": "aec-tender-search",
-      "name": "AEC Tenders Search",
-      "type": "n8n-nodes-aec-tenders.aecTenders",
+      "id": "list-tenders",
+      "name": "List Tenders",
+      "type": "n8n-nodes-pncp-aec.aecTenders",
       "typeVersion": 1,
       "position": [
-        400,
+        300,
         300
       ]
     },
@@ -25,13 +30,13 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "loose"
           },
           "conditions": [
             {
-              "id": "filter-engineering",
+              "id": "c1",
               "leftValue": "={{ $json._category }}",
-              "rightValue": "engineering",
+              "rightValue": "renovation",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -42,18 +47,17 @@
         },
         "options": {}
       },
-      "id": "filter-engineering-only",
-      "name": "Filter Engineering Tenders",
+      "id": "only-renovation",
+      "name": "Keep Renovation",
       "type": "n8n-nodes-base.filter",
-      "typeVersion": 2,
+      "typeVersion": 2.2,
       "position": [
-        600,
+        520,
         300
       ]
     },
     {
       "parameters": {
-        "operation": "sort",
         "sortFieldsUi": {
           "sortField": [
             {
@@ -64,29 +68,29 @@
         },
         "options": {}
       },
-      "id": "sort-by-value",
+      "id": "sort-value",
       "name": "Sort by Value",
-      "type": "n8n-nodes-base.itemLists", 
-      "typeVersion": 3,
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
       "position": [
-        800,
+        740,
         300
       ]
     }
   ],
   "connections": {
-    "AEC Tenders Search": {
+    "List Tenders": {
       "main": [
         [
           {
-            "node": "Filter Engineering Tenders",
+            "node": "Keep Renovation",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter Engineering Tenders": {
+    "Keep Renovation": {
       "main": [
         [
           {
@@ -102,11 +106,9 @@
   "settings": {
     "executionOrder": "v1"
   },
-  "versionId": "example-v1.0.0",
+  "tags": [],
+  "pinData": {},
   "meta": {
-    "templateCredsSetupCompleted": true,
     "instanceId": "example"
-  },
-  "id": "basic-aec-tender-search",
-  "tags": ["aec", "tenders", "construction", "engineering", "public-procurement"]
+  }
 }

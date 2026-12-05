@@ -1,0 +1,12 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"incremental": false,
+		"declaration": false,
+		"sourceMap": false,
+		"types": ["jest", "node"]
+	},
+	"include": ["nodes/**/*", "tests/**/*", "package.json"],
+	"exclude": ["node_modules", "dist", "coverage"]
+}
