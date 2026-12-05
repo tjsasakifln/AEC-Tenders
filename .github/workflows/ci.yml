@@ -36,7 +36,7 @@ jobs:
       - run: npm run build
       - name: Verify package contents
         run: |
-          npm pack --dry-run --json > pack.json
+          npm pack --dry-run --json --ignore-scripts > pack.json
           node -e "
             const files = require('./pack.json')[0].files.map((f) => f.path);
             const need = [
