@@ -13,7 +13,7 @@ RUN npm run build \
  && npm pack --ignore-scripts --silent \
  && mkdir /out && tar -xzf n8n-nodes-pncp-aec-*.tgz -C /out
 
-FROM n8nio/n8n:3.4.4
+FROM n8nio/n8n:3.7.6
 # Community nodes are loaded from ~/.n8n/nodes/node_modules/<package>
 COPY --from=build --chown=node:node /out/package /home/node/.n8n/nodes/node_modules/n8n-nodes-pncp-aec
 USER node
